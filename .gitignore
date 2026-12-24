@@ -1,0 +1,20 @@
+# Xcode user-specific state
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+
+# Build output
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# macOS
+.DS_Store
+
+# Claude Code: track the shared review setup, keep local settings out
+.claude/settings.local.json
+
+# Submission packaging output
+dist/
