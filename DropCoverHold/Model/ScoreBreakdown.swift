@@ -21,22 +21,23 @@ nonisolated struct ScoreBreakdown: Sendable, Equatable {
         case exit
         /// 靴を履く。
         case shoes
-        /// 早く逃げる。
-        case timeLeft
 
         /// この項目の満点。
         ///
-        /// 身の安全の確保（場所と姿勢）に半分を充てている。他のどの行動よりも先だから。
+        /// 身の安全の確保（場所と姿勢）に半分より多くを充てている。他のどの行動よりも先だから。
+        ///
+        /// 姿勢が 35 なのは、元あった「残り時間 5 点」を移したため。あの行だけは
+        /// 「早く出よ」と読めて、公的な案内（「あわてて、外に飛び出さない」）と向きが
+        /// 食い違っていた。出典を挙げられない行は置かない。NOTES.md に保留として残してある。
         var possible: Int {
             switch self {
             case .safeSpot: 20
-            case .posture: 30
+            case .posture: 35
             case .fire: 10
             case .gas: 10
             case .breaker: 10
             case .exit: 10
             case .shoes: 5
-            case .timeLeft: 5
             }
         }
     }

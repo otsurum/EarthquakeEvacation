@@ -1,13 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%1$lld of %2$lld points": {
+    "%lld of %lld points": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld of %2$lld points"
+            "value": "%lld of %lld points"
           }
         }
       }
@@ -45,6 +45,17 @@
         }
       }
     },
+    "Check for fire as soon as the shaking stops, and put it out while it is still small enough to handle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for fire as soon as the shaking stops, and put it out while it is still small enough to handle."
+          }
+        }
+      }
+    },
     "Cleared the way out": {
       "extractionState": "manual",
       "localizations": {
@@ -63,6 +74,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close the gas valve"
+          }
+        }
+      }
+    },
+    "Close the gas valve before you leave, if you have the time. Gas that is still flowing only needs one spark to find.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the gas valve before you leave, if you have the time. Gas that is still flowing only needs one spark to find."
           }
         }
       }
@@ -96,6 +118,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drop and cover"
+          }
+        }
+      }
+    },
+    "Drop to your hands and knees, cover your head and neck, and hold on until it stops. Falling furniture is one of the main causes of injury.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop to your hands and knees, cover your head and neck, and hold on until it stops. Falling furniture is one of the main causes of injury."
           }
         }
       }
@@ -155,6 +188,17 @@
         }
       }
     },
+    "Get under a sturdy table before the shaking starts, and stay there. Crossing a room that is already moving is how people are hurt, so the time to move is before it begins.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get under a sturdy table before the shaking starts, and stay there. Crossing a room that is already moving is how people are hurt, so the time to move is before it begins."
+          }
+        }
+      }
+    },
     "Go outside": {
       "extractionState": "manual",
       "localizations": {
@@ -166,13 +210,13 @@
         }
       }
     },
-    "Got out with time to spare": {
+    "Hide the steps you got right": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Got out with time to spare"
+            "value": "Hide the steps you got right"
           }
         }
       }
@@ -232,6 +276,17 @@
         }
       }
     },
+    "Never run outside while it is still shaking. Tiles, glass and signs come off buildings, and the ground just outside a door is where they land.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never run outside while it is still shaking. Tiles, glass and signs come off buildings, and the ground just outside a door is where they land."
+          }
+        }
+      }
+    },
     "None": {
       "extractionState": "manual",
       "localizations": {
@@ -239,6 +294,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "None"
+          }
+        }
+      }
+    },
+    "Open the door once the shaking has stopped: a frame bent by the shaking can jam shut and trap you. Walk, do not run — furniture and broken glass are on the floor now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the door once the shaking has stopped: a frame bent by the shaking can jam shut and trap you. Walk, do not run — furniture and broken glass are on the floor now."
           }
         }
       }
@@ -272,6 +338,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Put shoes on"
+          }
+        }
+      }
+    },
+    "Put sturdy shoes on as soon as the shaking stops. Broken glass and debris are on the ground, and glass is one of the most common ways people are hurt afterwards.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put sturdy shoes on as soon as the shaking stops. Broken glass and debris are on the ground, and glass is one of the most common ways people are hurt afterwards."
           }
         }
       }
@@ -342,6 +419,17 @@
         }
       }
     },
+    "Show the steps you got right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the steps you got right"
+          }
+        }
+      }
+    },
     "Start": {
       "extractionState": "manual",
       "localizations": {
@@ -360,17 +448,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stayed down and covered"
-          }
-        }
-      }
-    },
-    "That is the end of the run": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "That is the end of the run"
           }
         }
       }
@@ -463,6 +540,17 @@
         }
       }
     },
+    "Turn the breaker off before you leave. When power returns to a house with damaged wiring or appliances, it can start a fire long afterwards, with nobody there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn the breaker off before you leave. When power returns to a house with damaged wiring or appliances, it can start a fire long afterwards, with nobody there."
+          }
+        }
+      }
+    },
     "Turned off the breaker": {
       "extractionState": "manual",
       "localizations": {
@@ -481,6 +569,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unable to move"
+          }
+        }
+      }
+    },
+    "While you can smell gas, leave every switch alone, the breaker included. Flipping one makes a small spark, which is all a leak is waiting for. Close the valve first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you can smell gas, leave every switch alone, the breaker included. Flipping one makes a small spark, which is all a leak is waiting for. Close the valve first."
           }
         }
       }
@@ -536,6 +635,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "You went for the stove while it was still shaking."
+          }
+        }
+      }
+    },
+    "Your own safety comes before the stove. A big quake is usually over in about a minute, and the fire can wait that long — crossing the room during it cannot.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own safety comes before the stove. A big quake is usually over in about a minute, and the fire can wait that long — crossing the room during it cannot."
           }
         }
       }

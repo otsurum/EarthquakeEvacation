@@ -18,10 +18,12 @@ import Testing
         #expect(ScoreBreakdown.Item.allCases.reduce(0) { $0 + $1.possible } == 100)
     }
 
-    @Test func 身の安全の確保が全体の半分を占める() {
+    @Test func 身の安全の確保が全体の半分を超える() {
         // 他のどの行動よりも先、という重みづけが点数に出ていること。
+        // 55 なのは、出典を挙げられなかった「残り時間 5 点」を姿勢へ移したため（NOTES.md）。
         let safety = ScoreBreakdown.Item.safeSpot.possible + ScoreBreakdown.Item.posture.possible
-        #expect(safety == 50)
+        #expect(safety == 55)
+        #expect(safety > 100 - safety, "身の安全より後片付けのほうが重くなっている")
     }
 
     @Test func 内訳は決めた順に並ぶ() {
@@ -69,13 +71,13 @@ import Testing
         #expect(try earned(.safeSpot, log: nothing.log, state: state) == 0)
     }
 
-    // MARK: - 揺れの間の姿勢（30）
+    // MARK: - 揺れの間の姿勢（35）
 
     @Test func 姿勢を保ち切れば満点() throws {
         let shaking = try #require(GamePhase.shaking.duration)
         var state = nothing.state
         state.postureHeld = shaking
-        #expect(try earned(.posture, log: nothing.log, state: state) == 30)
+        #expect(try earned(.posture, log: nothing.log, state: state) == 35)
     }
 
     @Test func 姿勢の点は保った割合に比例する() throws {
@@ -83,10 +85,10 @@ import Testing
         var state = nothing.state
 
         state.postureHeld = shaking / 2
-        #expect(try earned(.posture, log: nothing.log, state: state) == 15)
+        #expect(try earned(.posture, log: nothing.log, state: state) == 18)   // 17.5 の丸め
 
         state.postureHeld = shaking / 5
-        #expect(try earned(.posture, log: nothing.log, state: state) == 6)
+        #expect(try earned(.posture, log: nothing.log, state: state) == 7)
     }
 
     @Test func 姿勢を保たなければ加点なし() throws {
@@ -99,7 +101,7 @@ import Testing
         let shaking = try #require(GamePhase.shaking.duration)
         var state = nothing.state
         state.postureHeld = shaking * 3
-        #expect(try earned(.posture, log: nothing.log, state: state) == 30)
+        #expect(try earned(.posture, log: nothing.log, state: state) == 35)
     }
 
     @Test func 壊れた時間では姿勢の点が付かない() throws {
@@ -164,28 +166,6 @@ import Testing
 
     @Test func 靴を履いていなければ加点なし() throws {
         #expect(try earned(.shoes, log: nothing.log, state: nothing.state) == 0)
-    }
-
-    // MARK: - 残り時間（5）
-
-    @Test func 早く出るほど残り時間の点が高い() throws {
-        let aftermath = try #require(GamePhase.aftermath.duration)
-        var state = nothing.state
-
-        state.secondsLeftOnLeaving = aftermath
-        #expect(try earned(.timeLeft, log: nothing.log, state: state) == 5)
-
-        state.secondsLeftOnLeaving = aftermath / 2
-        #expect(try earned(.timeLeft, log: nothing.log, state: state) == 3)
-
-        state.secondsLeftOnLeaving = 0
-        #expect(try earned(.timeLeft, log: nothing.log, state: state) == 0)
-    }
-
-    @Test func 出なかったなら残り時間の点は付かない() throws {
-        var state = nothing.state
-        state.secondsLeftOnLeaving = nil
-        #expect(try earned(.timeLeft, log: nothing.log, state: state) == 0)
     }
 
     // MARK: - 減点
@@ -274,7 +254,6 @@ import Testing
 
     @Test func 全部やれば百点() throws {
         let shaking = try #require(GamePhase.shaking.duration)
-        let aftermath = try #require(GamePhase.aftermath.duration)
 
         var state = RoomState()
         state.standingAtShakingStart = .table
@@ -282,7 +261,6 @@ import Testing
         state.shoesOn = true
         state.smelledGas = true
         state.gasValveClosed = true
-        state.secondsLeftOnLeaving = aftermath
 
         var log = ActionLog()
         log.record(.closeGasValve, in: .aftermath)
@@ -318,7 +296,6 @@ import Testing
         state.standingAtShakingStart = .table
         state.postureHeld = shaking * 10
         state.shoesOn = true
-        state.secondsLeftOnLeaving = 10_000
 
         var log = ActionLog()
         for action in PlayerAction.allCases {
@@ -380,11 +357,6 @@ import Testing
             state.shoesOn = true
             remaining -= ScoreBreakdown.Item.shoes.possible
         }
-        if remaining >= ScoreBreakdown.Item.timeLeft.possible {
-            state.secondsLeftOnLeaving = GamePhase.aftermath.duration
-            remaining -= ScoreBreakdown.Item.timeLeft.possible
-        }
-
         let posture = ScoreBreakdown.Item.posture.possible
         try #require(remaining <= posture, "\(total) 点は姿勢の端数では作れない")
         state.postureHeld = try #require(GamePhase.shaking.duration)

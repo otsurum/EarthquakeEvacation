@@ -114,12 +114,8 @@ import simd
         }
     }
 
-    /// 玄関を出る。残り秒を控えてから段を移す。
+    /// 玄関を出る。
     private func leave() {
-        // 揺れの最中に飛び出した回には、早く出た褒美を与えない。
-        if phase == .aftermath {
-            room.secondsLeftOnLeaving = timeline.remainingInPhase
-        }
         timeline.evacuate()
         publish()
     }

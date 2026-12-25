@@ -49,8 +49,6 @@ nonisolated enum ScoreRules {
             log.contains(.openFrontDoor, in: .aftermath) ? item.possible : 0
         case .shoes:
             state.shoesOn ? item.possible : 0
-        case .timeLeft:
-            share(state.secondsLeftOnLeaving ?? 0, of: GamePhase.aftermath.duration, worth: item.possible)
         }
     }
 

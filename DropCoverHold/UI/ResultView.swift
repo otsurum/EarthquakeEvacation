@@ -1,13 +1,22 @@
 import SwiftUI
 
-/// 体験の終わり。点と内訳とランク。
+/// 体験の終わり。点と内訳とランクと、取りこぼした行動の解説。
 ///
-/// **取りこぼした行動の解説は Phase 5 で入れる。** 学習の本体はそちらで、
-/// ここに出しているのは「何点だったか」「どの項目を落としたか」まで。
+/// **解説がこの作品の本体。** 点数は読んでもらうための動機づけで、
+/// 「なぜそうするのか」が 1〜2 文で残ることのほうが目的に適う。
+///
+/// 落とした項目の解説は黙っていても出る。取れた項目の解説も、押せば読める。
+/// 満点だった人にも何をすべきだったかが残るようにするため。
+///
+/// 解説の文そのものは `ScoreAdvice` が持つ。成果物の本体なので、
+/// 画面の中ではなくテストの届く場所に置いてある。
 ///
 /// 行き止まりにしないよう、やり直す導線を必ず置く。
 struct ResultView: View {
     let session: GameSession
+
+    /// 取れた項目の解説も開くか。落とした項目の解説は、これに関わらず出る。
+    @State private var showingEverything = false
 
     var body: some View {
         let score = session.score
@@ -21,6 +30,17 @@ struct ResultView: View {
                 }
 
                 breakdown(score)
+
+                if score.lines.contains(where: { $0.isFull }) {
+                    Button {
+                        showingEverything.toggle()
+                    } label: {
+                        Text(showingEverything
+                            ? "Hide the steps you got right"
+                            : "Show the steps you got right")
+                    }
+                    .buttonStyle(.bordered)
+                }
 
                 if !score.penalties.isEmpty {
                     penalties(score)
@@ -76,20 +96,31 @@ struct ResultView: View {
     @ViewBuilder private func breakdown(_ score: ScoreBreakdown) -> some View {
         VStack(spacing: 0) {
             ForEach(score.lines, id: \.item) { line in
-                HStack(spacing: 12) {
-                    // 満点かどうかを印でも示す。色だけに頼らない。
-                    Image(systemName: line.isFull ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(line.isFull ? .green : .secondary)
-                    Text(Self.title(for: line.item))
-                    Spacer()
-                    Text(verbatim: "\(line.earned) / \(line.possible)")
-                        .font(.body.monospacedDigit())
-                        .foregroundStyle(line.isFull ? .primary : .secondary)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 12) {
+                        // 満点かどうかを印でも示す。色だけに頼らない。
+                        Image(systemName: line.isFull ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(line.isFull ? .green : .secondary)
+                        Text(Self.title(for: line.item))
+                        Spacer()
+                        Text(verbatim: "\(line.earned) / \(line.possible)")
+                            .font(.body.monospacedDigit())
+                            .foregroundStyle(line.isFull ? .primary : .secondary)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(Self.title(for: line.item)))
+                    .accessibilityValue(Text("\(line.earned) of \(line.possible) points"))
+
+                    if !line.isFull || showingEverything {
+                        Text(ScoreAdvice.text(for: line.item))
+                            .font(.callout)
+                            .foregroundStyle(line.isFull ? .secondary : .primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, 28)
+                    }
                 }
-                .padding(.vertical, 8)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(Self.title(for: line.item)))
-                .accessibilityValue(Text("\(line.earned) of \(line.possible) points"))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 10)
 
                 if line.item != score.lines.last?.item {
                     Divider()
@@ -101,12 +132,20 @@ struct ResultView: View {
     @ViewBuilder private func penalties(_ score: ScoreBreakdown) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(score.penalties, id: \.self) { penalty in
-                Label {
-                    Text(Self.title(for: penalty))
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                VStack(alignment: .leading, spacing: 6) {
+                    Label {
+                        Text(Self.title(for: penalty))
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                    }
+                    .foregroundStyle(.red)
+
+                    Text(ScoreAdvice.text(for: penalty))
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 28)
                 }
-                .foregroundStyle(.red)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,7 +171,6 @@ struct ResultView: View {
         case .breaker: "Turned off the breaker"
         case .exit: "Cleared the way out"
         case .shoes: "Put shoes on"
-        case .timeLeft: "Got out with time to spare"
         }
     }
 

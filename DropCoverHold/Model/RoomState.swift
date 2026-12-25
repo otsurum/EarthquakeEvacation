@@ -30,8 +30,6 @@ nonisolated struct RoomState: Sendable, Equatable {
     var postureHeld: TimeInterval = 0
     /// 揺れが始まった時点で、どの物の前に立っていたか。どこでもなければ nil。
     var standingAtShakingStart: RoomLayout.Furnishing?
-    /// 玄関を出た時点の、揺れの後の段の残り秒。出なかったなら nil。
-    var secondsLeftOnLeaving: TimeInterval?
 
     /// 今ガスが漏れているか。元栓を閉めれば止まる。
     ///

@@ -322,25 +322,27 @@ import simd
         #expect(!session.holdingPosture, "揺れが収まっても構えたままになっている")
     }
 
-    @Test func 揺れの後に出ると残り秒が控えられる() {
+    @Test func 揺れの後に出ると結果へ移る() {
         let session = Self.reached(.aftermath)
         session.move(to: .frontDoor, standPoint: .zero)
 
         session.perform(.leave)
 
         #expect(session.phase == .result)
-        #expect((session.room.secondsLeftOnLeaving ?? 0) > 0)
+        #expect(session.log.contains(.leave, in: .aftermath))
     }
 
-    @Test func 揺れの最中に飛び出すと残り秒は付かない() {
+    @Test func 揺れの最中に飛び出した段が控えられる() {
+        // 出られなくすると、この戒めを体験する道がどこにも無くなる。
+        // 出られはするが、減点の判定に使えるよう段を控える。
         let session = Self.reached(.shaking)
         session.move(to: .frontDoor, standPoint: .zero)
 
         session.perform(.leave)
 
         #expect(session.phase == .result)
-        #expect(session.room.secondsLeftOnLeaving == nil, "飛び出したのに早く出た褒美が付いている")
         #expect(session.log.contains(.leave, in: .shaking))
+        #expect(!session.log.contains(.leave, in: .aftermath))
     }
 
     @Test func 告知と結果の段では何も出来ない() {
