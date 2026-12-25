@@ -66,7 +66,7 @@ import simd
 
     @Test func 下敷きになっても一撃では終わらない() {
         // 一度の失敗でいきなり動けなくなると、何が起きたか分からないまま終わる。
-        #expect(QuakeHazard.bookshelfDamage < GameSession.fullHealth)
+        #expect(QuakeHazard.bookshelfDamage < RoomState.fullHealth)
         #expect(QuakeHazard.bookshelfDamage > 0)
     }
 

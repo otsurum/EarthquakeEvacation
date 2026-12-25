@@ -11,6 +11,8 @@ nonisolated struct RoomLayout: Sendable, Equatable {
         case table
         case stove
         case bookshelf
+        case gasValve
+        case breaker
         case frontDoor
     }
 
@@ -67,6 +69,14 @@ nonisolated struct RoomLayout: Sendable, Equatable {
             Placed(furnishing: .bookshelf,
                    box: Box(center: SIMD3(-2.3, 0.9, 0.6), size: SIMD3(0.4, 1.8, 0.9)),
                    standPoint: SIMD3(-1.8, 0, 0.6)),
+            // 元栓はコンロの足元。奥の壁際に低く付ける。
+            Placed(furnishing: .gasValve,
+                   box: Box(center: SIMD3(-0.7, 0.3, -1.85), size: SIMD3(0.24, 0.24, 0.12)),
+                   standPoint: SIMD3(-0.7, 0, -1.2)),
+            // ブレーカーは玄関の手前の壁に高く付ける。
+            Placed(furnishing: .breaker,
+                   box: Box(center: SIMD3(2.42, 1.75, -0.3), size: SIMD3(0.12, 0.3, 0.4)),
+                   standPoint: SIMD3(1.8, 0, -0.3)),
             Placed(furnishing: .frontDoor,
                    box: Box(center: SIMD3(2.46, 1.0, 1.2), size: SIMD3(0.08, 2.0, 0.9)),
                    standPoint: SIMD3(1.8, 0, 1.2)),

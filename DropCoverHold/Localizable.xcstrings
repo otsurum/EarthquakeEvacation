@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%1$lld of %2$lld points": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld points"
+          }
+        }
+      }
+    },
+    "%lld out of 100": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld out of 100"
+          }
+        }
+      }
+    },
     "%lld seconds left": {
       "extractionState": "manual",
       "localizations": {
@@ -23,6 +45,39 @@
         }
       }
     },
+    "Cleared the way out": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleared the way out"
+          }
+        }
+      }
+    },
+    "Close the gas valve": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the gas valve"
+          }
+        }
+      }
+    },
+    "Closed the gas valve": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed the gas valve"
+          }
+        }
+      }
+    },
     "Done": {
       "extractionState": "manual",
       "localizations": {
@@ -30,6 +85,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        }
+      }
+    },
+    "Drop and cover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop and cover"
           }
         }
       }
@@ -89,6 +155,39 @@
         }
       }
     },
+    "Go outside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go outside"
+          }
+        }
+      }
+    },
+    "Got out with time to spare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got out with time to spare"
+          }
+        }
+      }
+    },
+    "Holding on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holding on"
+          }
+        }
+      }
+    },
     "How strong should the shaking look?": {
       "extractionState": "manual",
       "localizations": {
@@ -122,6 +221,17 @@
         }
       }
     },
+    "Moved somewhere safe before the shaking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moved somewhere safe before the shaking"
+          }
+        }
+      }
+    },
     "None": {
       "extractionState": "manual",
       "localizations": {
@@ -129,6 +239,94 @@
           "stringUnit": {
             "state": "translated",
             "value": "None"
+          }
+        }
+      }
+    },
+    "Open the front door": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the front door"
+          }
+        }
+      }
+    },
+    "Put on shoes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put on shoes"
+          }
+        }
+      }
+    },
+    "Put shoes on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put shoes on"
+          }
+        }
+      }
+    },
+    "Put the fire out afterwards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put the fire out afterwards"
+          }
+        }
+      }
+    },
+    "Rank A": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rank A"
+          }
+        }
+      }
+    },
+    "Rank B": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rank B"
+          }
+        }
+      }
+    },
+    "Rank C": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rank C"
+          }
+        }
+      }
+    },
+    "Rank S": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rank S"
           }
         }
       }
@@ -155,6 +353,17 @@
         }
       }
     },
+    "Stayed down and covered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stayed down and covered"
+          }
+        }
+      }
+    },
     "That is the end of the run": {
       "extractionState": "manual",
       "localizations": {
@@ -166,13 +375,13 @@
         }
       }
     },
-    "The bookshelf came down on you. Tall furniture topples towards the room, so move away from it before the shaking starts.": {
+    "The bookshelf came down on you. Furniture with its back to a wall topples forwards into the room, so move away from it before the shaking starts.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The bookshelf came down on you. Tall furniture topples towards the room, so move away from it before the shaking starts."
+            "value": "The bookshelf came down on you. Furniture with its back to a wall topples forwards into the room, so move away from it before the shaking starts."
           }
         }
       }
@@ -184,6 +393,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The shaking has stopped"
+          }
+        }
+      }
+    },
+    "The stove is still burning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stove is still burning"
           }
         }
       }
@@ -221,6 +441,39 @@
         }
       }
     },
+    "Turn off the breaker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off the breaker"
+          }
+        }
+      }
+    },
+    "Turn off the stove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off the stove"
+          }
+        }
+      }
+    },
+    "Turned off the breaker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turned off the breaker"
+          }
+        }
+      }
+    },
     "Unable to move": {
       "extractionState": "manual",
       "localizations": {
@@ -239,6 +492,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "You are at home when an earthquake warning sounds. What you do next is scored out of 100."
+          }
+        }
+      }
+    },
+    "You can smell gas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can smell gas"
+          }
+        }
+      }
+    },
+    "You ran outside while it was still shaking.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You ran outside while it was still shaking."
+          }
+        }
+      }
+    },
+    "You used an electrical switch while you could smell gas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You used an electrical switch while you could smell gas."
+          }
+        }
+      }
+    },
+    "You went for the stove while it was still shaking.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You went for the stove while it was still shaking."
           }
         }
       }

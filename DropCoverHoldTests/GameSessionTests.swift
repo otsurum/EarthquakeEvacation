@@ -87,7 +87,8 @@ import simd
         session.start()
         Self.feed(session, count: 120 * 50)
         #expect(session.phase == .aftermath)
-        session.evacuate()
+        session.move(to: .frontDoor, standPoint: RoomLayout.standard.initialStandPoint)
+        session.perform(.leave)
         #expect(session.phase == .result)
         #expect(session.remainingInPhase == nil, "待つ段に残り時間が出ている")
     }
@@ -136,7 +137,7 @@ import simd
 
         session.takeDamage(QuakeHazard.bookshelfDamage)
 
-        #expect(session.health == GameSession.fullHealth - QuakeHazard.bookshelfDamage)
+        #expect(session.health == RoomState.fullHealth - QuakeHazard.bookshelfDamage)
         #expect(session.phase == .daily, "怪我をしただけで終わっている")
     }
 
@@ -147,7 +148,7 @@ import simd
         Self.feed(session, count: 24 * 120)
         #expect(session.phase == .shaking)
 
-        session.takeDamage(GameSession.fullHealth)
+        session.takeDamage(RoomState.fullHealth)
 
         #expect(session.health == 0)
         #expect(session.phase == .result)
@@ -158,7 +159,7 @@ import simd
         let session = GameSession()
         session.start()
         Self.feed(session, count: 1)
-        session.takeDamage(GameSession.fullHealth * 3)
+        session.takeDamage(RoomState.fullHealth * 3)
         #expect(session.health == 0)
     }
 
@@ -170,14 +171,14 @@ import simd
         session.takeDamage(0)
         session.takeDamage(-50)
 
-        #expect(session.health == GameSession.fullHealth)
+        #expect(session.health == RoomState.fullHealth)
         #expect(session.phase == .daily)
     }
 
     @Test func 待つ段では体力が尽きても段は動かない() {
         // 告知を見ているあいだに終わってしまうと、始める前に結果へ飛ぶ。
         let session = GameSession()
-        session.takeDamage(GameSession.fullHealth)
+        session.takeDamage(RoomState.fullHealth)
         #expect(session.phase == .notice)
     }
 
@@ -188,7 +189,7 @@ import simd
         let shelf = try #require(
             RoomLayout.standard.placedFurnishings.first { $0.furnishing == .bookshelf })
 
-        session.move(to: shelf.standPoint)
+        session.move(to: .bookshelf, standPoint: shelf.standPoint)
 
         #expect(session.standPoint == shelf.standPoint)
     }
@@ -199,13 +200,170 @@ import simd
         Self.feed(session, count: 1)
         let shelf = try #require(
             RoomLayout.standard.placedFurnishings.first { $0.furnishing == .bookshelf })
-        session.move(to: shelf.standPoint)
+        session.move(to: .bookshelf, standPoint: shelf.standPoint)
         session.takeDamage(QuakeHazard.bookshelfDamage)
 
         session.restart()
 
-        #expect(session.health == GameSession.fullHealth, "前の回の怪我が残っている")
+        #expect(session.health == RoomState.fullHealth, "前の回の怪我が残っている")
         #expect(session.standPoint == RoomLayout.standard.initialStandPoint,
                 "前の回の立ち位置が残っている")
+    }
+
+    // MARK: - 行動
+
+    /// `phase` まで進めた session。段に入ったときの処理も通る。
+    private static func reached(_ phase: GamePhase) -> GameSession {
+        let session = GameSession()
+        session.start()
+        var tick = 0
+        session.tick(at: start)
+        while session.phase != phase, session.phase != .result, tick < 60 * 120 {
+            tick += 1
+            session.tick(at: start.addingTimeInterval(frameStep * Double(tick)))
+        }
+        return session
+    }
+
+    @Test func 揺れに入ると立っていた場所が控えられる() throws {
+        let session = GameSession()
+        let table = try #require(
+            RoomLayout.standard.placedFurnishings.first { $0.furnishing == .table })
+        session.start()
+        session.move(to: .table, standPoint: table.standPoint)
+
+        // 日常 15 秒・警報 8 秒を越えて揺れへ。
+        Self.feed(session, count: 24 * 120)
+
+        #expect(session.phase == .shaking)
+        #expect(session.room.standingAtShakingStart == .table)
+    }
+
+    @Test func 揺れが始まった後で動いても控えは変わらない() throws {
+        let session = Self.reached(.shaking)
+        let stove = try #require(
+            RoomLayout.standard.placedFurnishings.first { $0.furnishing == .stove })
+
+        session.move(to: .stove, standPoint: stove.standPoint)
+
+        #expect(session.room.standingAtShakingStart == nil, "揺れ始めの位置が上書きされている")
+    }
+
+    @Test func 揺れが収まるとガスのにおいに気づく() {
+        let session = Self.reached(.aftermath)
+        #expect(session.room.smelledGas)
+        #expect(session.room.gasLeaking)
+    }
+
+    @Test func 元栓を閉めると漏れが止まる() {
+        let session = Self.reached(.aftermath)
+        session.move(to: .gasValve, standPoint: .zero)
+
+        session.perform(.closeGasValve)
+
+        #expect(session.room.gasValveClosed)
+        #expect(!session.room.gasLeaking)
+        #expect(session.room.smelledGas, "においに気づいた事実まで消えている")
+    }
+
+    @Test func 出来ない行動は何も起こさない() {
+        let session = Self.reached(.aftermath)
+        // コンロの前に居ないので火は消せない。
+        session.perform(.turnOffStove)
+
+        #expect(session.room.stoveOn)
+        #expect(session.log.entries.isEmpty, "出来ない行動が記録されている")
+    }
+
+    @Test func 済んだ行動は二度出てこない() {
+        let session = Self.reached(.aftermath)
+        session.move(to: .stove, standPoint: .zero)
+        #expect(session.availableActions == [.turnOffStove])
+
+        session.perform(.turnOffStove)
+
+        #expect(session.availableActions.isEmpty)
+        #expect(session.log.entries.count == 1)
+    }
+
+    @Test func 姿勢を保った時間は揺れのあいだだけ数える() {
+        // 揺れの前に構えても数えない。
+        let early = GameSession()
+        early.start()
+        early.setHoldingPosture(true)
+        Self.feed(early, count: 10 * 120)
+        #expect(early.phase == .daily || early.phase == .warning)
+        #expect(early.room.postureHeld == 0, "揺れの前から数えている")
+
+        // 揺れのあいだは数える。
+        let session = Self.reached(.shaking)
+        session.setHoldingPosture(true)
+        let held = session.room.postureHeld
+        Self.feed(session, count: 120, from: Self.start.addingTimeInterval(3600))
+        #expect(session.room.postureHeld > held, "揺れのあいだなのに数えていない")
+    }
+
+    @Test func 姿勢を取っていなければ数えない() {
+        let session = Self.reached(.shaking)
+        session.setHoldingPosture(false)
+
+        Self.feed(session, count: 120, from: Self.start.addingTimeInterval(3600))
+
+        #expect(session.room.postureHeld == 0)
+    }
+
+    @Test func 揺れが収まると姿勢は解ける() {
+        let session = Self.reached(.shaking)
+        session.setHoldingPosture(true)
+
+        Self.feed(session, count: 26 * 120)
+
+        #expect(session.phase == .aftermath)
+        #expect(!session.holdingPosture, "揺れが収まっても構えたままになっている")
+    }
+
+    @Test func 揺れの後に出ると残り秒が控えられる() {
+        let session = Self.reached(.aftermath)
+        session.move(to: .frontDoor, standPoint: .zero)
+
+        session.perform(.leave)
+
+        #expect(session.phase == .result)
+        #expect((session.room.secondsLeftOnLeaving ?? 0) > 0)
+    }
+
+    @Test func 揺れの最中に飛び出すと残り秒は付かない() {
+        let session = Self.reached(.shaking)
+        session.move(to: .frontDoor, standPoint: .zero)
+
+        session.perform(.leave)
+
+        #expect(session.phase == .result)
+        #expect(session.room.secondsLeftOnLeaving == nil, "飛び出したのに早く出た褒美が付いている")
+        #expect(session.log.contains(.leave, in: .shaking))
+    }
+
+    @Test func 告知と結果の段では何も出来ない() {
+        // 体験が止まっているあいだに点が動かないこと。
+        let session = GameSession()
+        session.move(to: .frontDoor, standPoint: .zero)
+        #expect(session.phase == .notice)
+        #expect(session.availableActions.isEmpty)
+
+        session.perform(.putOnShoes)
+        #expect(!session.room.shoesOn, "告知を見ているあいだに靴を履けてしまう")
+    }
+
+    @Test func やり直すと行動も部屋も元に戻る() {
+        let session = Self.reached(.aftermath)
+        session.move(to: .stove, standPoint: .zero)
+        session.perform(.turnOffStove)
+
+        session.restart()
+
+        #expect(session.room == RoomState(), "部屋が前の回のまま残っている")
+        #expect(session.log.entries.isEmpty, "前の回の行動が残っている")
+        #expect(session.standingAt == nil)
+        #expect(session.score.total == 0)
     }
 }

@@ -151,14 +151,16 @@ import Testing
         #expect(timeline.phase == .result)
     }
 
-    @Test func 揺れの最中には出られない() {
+    @Test func 揺れの最中でも出られる() {
+        // 出られないことにすると、「揺れの最中に外へ出ない」という戒めを
+        // 体験する道がどこにも無くなる。正しくなかったことは採点のほうで伝える。
         var timeline = Self.advanced(Self.started(), bySeconds: 26)
         #expect(timeline.phase == .shaking)
         timeline.evacuate()
-        #expect(timeline.phase == .shaking, "揺れの最中に外へ出られてしまう")
+        #expect(timeline.phase == .result)
     }
 
-    @Test func 日常や警報のうちには出られない() {
+    @Test func 揺れが始まる前には出られない() {
         for seconds in [1.0, 16.0] {
             var timeline = Self.advanced(Self.started(), bySeconds: seconds)
             let before = timeline.phase

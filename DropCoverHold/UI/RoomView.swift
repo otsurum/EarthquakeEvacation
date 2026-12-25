@@ -110,19 +110,16 @@ struct RoomView: View {
             }
     }
 
-    /// タップした物の立ち位置へ移る。
+    /// タップした物の立ち位置へ移る。そこで何が出来るかは `HUDView` のパレットが出す。
     private var moveGesture: some Gesture {
         SpatialTapGesture()
             .targetedToAnyEntity()
             .onEnded { value in
                 guard let rig, let target = value.entity.nearestInteractable() else { return }
                 rig.move(toStandPoint: target.standPoint, duration: Self.moveDuration)
-                // 立ち位置は揺れの被害の判定に使う。画面側と session 側で食い違わせない。
-                session.move(to: target.standPoint)
-                // 玄関から出られるのは揺れが収まってから。`Timeline` 側でも段を見ている。
-                if target.furnishing == .frontDoor {
-                    session.evacuate()
-                }
+                // 立ち位置は被害の判定と行動パレットの両方に使う。
+                // 画面側と session 側で食い違わせない。
+                session.move(to: target.furnishing, standPoint: target.standPoint)
             }
     }
 }

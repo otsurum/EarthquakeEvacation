@@ -100,6 +100,10 @@ import UIKit
             return stoveParts(size: size)
         case .bookshelf:
             return bookshelfParts(size: size)
+        case .gasValve:
+            return gasValveParts(size: size)
+        case .breaker:
+            return breakerParts(size: size)
         case .frontDoor:
             return doorParts(size: size)
         }
@@ -163,6 +167,35 @@ import UIKit
                 at: SIMD3(0, y, 0), material: shelfMaterial, name: "shelf-board"))
         }
         return parts
+    }
+
+    /// 配管とコック。ひねる向きが分かるよう、取っ手を横に突き出す。
+    private static func gasValveParts(size: SIMD3<Float>) -> [Entity] {
+        let pipe = ModelEntity(
+            mesh: .generateCylinder(height: size.y, radius: size.z / 3),
+            materials: [applianceMaterial])
+        pipe.name = "valve-pipe"
+
+        let handle = ModelEntity(
+            mesh: .generateBox(size: SIMD3(size.x, size.y / 5, size.z / 4)),
+            materials: [burnerMaterial])
+        handle.name = "valve-handle"
+        handle.position = SIMD3(0, size.y / 4, 0)
+
+        return [pipe, handle]
+    }
+
+    /// 盤の箱と、入り切りのレバー。
+    private static func breakerParts(size: SIMD3<Float>) -> [Entity] {
+        let panel = solid(
+            size: SIMD3(size.x * 0.6, size.y, size.z),
+            at: .zero, material: applianceMaterial, name: "breaker-panel")
+
+        let lever = solid(
+            size: SIMD3(size.x * 0.5, size.y / 3, size.z / 4),
+            at: SIMD3(size.x * 0.4, 0, 0), material: burnerMaterial, name: "breaker-lever")
+
+        return [panel, lever]
     }
 
     /// 扉板とノブ。壁から室内へ少し張り出させてあるので、内側から面が見える。

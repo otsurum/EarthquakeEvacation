@@ -27,10 +27,14 @@ nonisolated struct Timeline: Sendable {
     }
 
     /// 届いた 1 回ぶんを数える。どれだけ大きい値が来ても上限までしか進まない。
-    mutating func advance(by step: TimeInterval) {
-        guard step.isFinite, step > 0, phase.duration != nil else { return }
+    ///
+    /// 実際に数えた秒を返す。姿勢を保っていた時間も、同じ刻みで数えるために使う。
+    @discardableResult
+    mutating func advance(by step: TimeInterval) -> TimeInterval {
+        guard step.isFinite, step > 0, phase.duration != nil else { return 0 }
 
-        var remainder = min(step, Self.maximumStep)
+        let allowed = min(step, Self.maximumStep)
+        var remainder = allowed
         while let duration = phase.duration, let next = phase.next {
             let left = duration - elapsedInPhase
             guard remainder >= left else { break }
@@ -39,8 +43,9 @@ nonisolated struct Timeline: Sendable {
             elapsedInPhase = 0
         }
         // 操作を待つ段まで来たら、越えたあまりは捨てる。待つ段は経過を数えない。
-        guard phase.duration != nil else { return }
+        guard phase.duration != nil else { return allowed - remainder }
         elapsedInPhase += remainder
+        return allowed
     }
 
     /// 告知を読み終えて体験を始める。
@@ -49,9 +54,13 @@ nonisolated struct Timeline: Sendable {
         enter(.daily)
     }
 
-    /// 玄関から出て終える。やり残しがあっても受け付けるが、揺れの後だけ。
+    /// 玄関から出て終える。やり残しがあっても受け付ける。
+    ///
+    /// 揺れの最中に飛び出した場合もここを通る。出られないことにすると、
+    /// 「揺れの最中に外へ出ない」という戒めを体験する道がどこにも無くなる。
+    /// それが正しくなかったことは採点のほうで伝える。
     mutating func evacuate() {
-        guard phase == .aftermath else { return }
+        guard phase == .shaking || phase == .aftermath else { return }
         enter(.result)
     }
 

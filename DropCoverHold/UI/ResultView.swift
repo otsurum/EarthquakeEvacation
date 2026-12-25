@@ -1,45 +1,147 @@
 import SwiftUI
 
-/// 体験の終わり。
+/// 体験の終わり。点と内訳とランク。
 ///
-/// 採点の内訳と、取りこぼした行動の解説は Phase 5 で入れる。
-/// ここで行き止まりにしないよう、やり直す導線だけ先に置く。
+/// **取りこぼした行動の解説は Phase 5 で入れる。** 学習の本体はそちらで、
+/// ここに出しているのは「何点だったか」「どの項目を落としたか」まで。
+///
+/// 行き止まりにしないよう、やり直す導線を必ず置く。
 struct ResultView: View {
     let session: GameSession
 
     var body: some View {
-        VStack(spacing: 24) {
-            Text("That is the end of the run")
-                .font(.largeTitle.bold())
+        let score = session.score
 
-            if session.health == 0 {
-                // 黙って終わると、何がいけなかったのか分からないまま終わる。
-                //
-                // 「壁を背にした家具は前方に倒れる」「家具の高さ分だけ離れる」は
-                // 消防庁 地震防災マニュアル（`QuakeHazard.fallDirection(of:)` に出典）。
-                // 「揺れる前に」離れると書いているのは、揺れの最中に動くほうが危険だから。
-                // USGS と ShakeOut は揺れている最中の移動を勧めていない（FEMA は数歩なら可)。
-                // NOTES.md に出典。
-                VStack(spacing: 8) {
-                    Label("Unable to move", systemImage: "figure.fall")
-                        .font(.title3.bold())
-                    Text("The bookshelf came down on you. Tall furniture topples towards the room, so move away from it before the shaking starts.")
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 520)
+        ScrollView {
+            VStack(spacing: 24) {
+                header(score)
+
+                if session.health == 0 {
+                    incapacitated
                 }
-            }
 
-            Button(action: session.restart) {
-                Text("Try again")
-                    .font(.title3.bold())
-                    .padding(.horizontal, 40)
-                    .padding(.vertical, 12)
+                breakdown(score)
+
+                if !score.penalties.isEmpty {
+                    penalties(score)
+                }
+
+                Button(action: session.restart) {
+                    Text("Try again")
+                        .font(.title3.bold())
+                        .padding(.horizontal, 40)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
+            .padding(40)
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
         }
-        .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.regularMaterial)
+    }
+
+    // MARK: - 点とランク
+
+    @ViewBuilder private func header(_ score: ScoreBreakdown) -> some View {
+        VStack(spacing: 8) {
+            // ランクは文字で出す。記号や色だけにしない。
+            Text(Self.title(for: score.rank))
+                .font(.largeTitle.bold())
+            Text("\(score.total) out of 100")
+                .font(.title3)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private var incapacitated: some View {
+        // 黙って終わると、何がいけなかったのか分からないまま終わる。
+        //
+        // 「壁を背にした家具は前方に倒れてきます」は
+        // 消防庁 地震防災マニュアル（`QuakeHazard.fallDirection(of:)` に出典）。
+        // 「揺れる前に」離れると書いているのは、揺れの最中に動くほうが危険だから。
+        // USGS と ShakeOut は揺れている最中の移動を勧めていない（FEMA は数歩なら可)。
+        // NOTES.md に出典。
+        VStack(spacing: 8) {
+            Label("Unable to move", systemImage: "figure.fall")
+                .font(.title3.bold())
+            Text("The bookshelf came down on you. Furniture with its back to a wall topples forwards into the room, so move away from it before the shaking starts.")
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    // MARK: - 内訳
+
+    @ViewBuilder private func breakdown(_ score: ScoreBreakdown) -> some View {
+        VStack(spacing: 0) {
+            ForEach(score.lines, id: \.item) { line in
+                HStack(spacing: 12) {
+                    // 満点かどうかを印でも示す。色だけに頼らない。
+                    Image(systemName: line.isFull ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(line.isFull ? .green : .secondary)
+                    Text(Self.title(for: line.item))
+                    Spacer()
+                    Text(verbatim: "\(line.earned) / \(line.possible)")
+                        .font(.body.monospacedDigit())
+                        .foregroundStyle(line.isFull ? .primary : .secondary)
+                }
+                .padding(.vertical, 8)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(Self.title(for: line.item)))
+                .accessibilityValue(Text("\(line.earned) of \(line.possible) points"))
+
+                if line.item != score.lines.last?.item {
+                    Divider()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func penalties(_ score: ScoreBreakdown) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(score.penalties, id: \.self) { penalty in
+                Label {
+                    Text(Self.title(for: penalty))
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                }
+                .foregroundStyle(.red)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - 文言
+
+    private static func title(for rank: ScoreBreakdown.Rank) -> LocalizedStringKey {
+        switch rank {
+        case .s: "Rank S"
+        case .a: "Rank A"
+        case .b: "Rank B"
+        case .c: "Rank C"
+        }
+    }
+
+    private static func title(for item: ScoreBreakdown.Item) -> LocalizedStringKey {
+        switch item {
+        case .safeSpot: "Moved somewhere safe before the shaking"
+        case .posture: "Stayed down and covered"
+        case .fire: "Put the fire out afterwards"
+        case .gas: "Closed the gas valve"
+        case .breaker: "Turned off the breaker"
+        case .exit: "Cleared the way out"
+        case .shoes: "Put shoes on"
+        case .timeLeft: "Got out with time to spare"
+        }
+    }
+
+    private static func title(for penalty: ScoreBreakdown.Penalty) -> LocalizedStringKey {
+        switch penalty {
+        case .fireDuringShaking: "You went for the stove while it was still shaking."
+        case .outsideDuringShaking: "You ran outside while it was still shaking."
+        case .switchWhileGasLeaking: "You used an electrical switch while you could smell gas."
+        }
     }
 }
 
