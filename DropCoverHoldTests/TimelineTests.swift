@@ -188,4 +188,38 @@ import Testing
         #expect(timeline.phase == .daily)
         #expect(Self.advanced(timeline, bySeconds: 14).phase == .daily, "やり直し後に進み方が変わっている")
     }
+
+    @Test func 行動不能になれるのは揺れの最中だけ() {
+        for phase in GamePhase.allCases {
+            var timeline = Timeline()
+            timeline.restart()
+            if phase != .notice {
+                timeline.start()
+                while timeline.phase != phase, timeline.phase != .result {
+                    timeline.advance(by: Timeline.maximumStep)
+                }
+            }
+            guard timeline.phase == phase else { continue }
+
+            timeline.incapacitate()
+
+            let expected: GamePhase = phase == .shaking ? .result : phase
+            #expect(timeline.phase == expected,
+                    "\(phase) で行動不能の扱いが違う")
+        }
+    }
+
+    @Test func 行動不能で結果に入ると経過を持ち越さない() {
+        var timeline = Timeline()
+        timeline.start()
+        while timeline.phase != .shaking {
+            timeline.advance(by: Timeline.maximumStep)
+        }
+        timeline.advance(by: Timeline.maximumStep)
+
+        timeline.incapacitate()
+
+        #expect(timeline.phase == .result)
+        #expect(timeline.elapsedInPhase == 0, "前の段の経過が結果まで付いてきている")
+    }
 }

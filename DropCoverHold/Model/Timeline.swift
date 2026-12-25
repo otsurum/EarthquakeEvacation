@@ -55,6 +55,15 @@ nonisolated struct Timeline: Sendable {
         enter(.result)
     }
 
+    /// 体力が尽きて動けなくなった。
+    ///
+    /// 今のところ被害が出るのは揺れの最中だけ（倒れてくる本棚）。揺れの後に割れた硝子などで
+    /// 減る道を作るときに、その行動と一緒にここを広げる。
+    mutating func incapacitate() {
+        guard phase == .shaking else { return }
+        enter(.result)
+    }
+
     /// 最初からやり直す。
     mutating func restart() {
         enter(.notice)

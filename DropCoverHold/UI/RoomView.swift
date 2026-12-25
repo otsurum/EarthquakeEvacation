@@ -15,24 +15,80 @@ struct RoomView: View {
     private let layout = RoomLayout.standard
 
     @State private var rig: CameraRig?
+    @State private var director: QuakeDirector?
     /// ドラッグを始めた時点の向き。途中の移動量はここからの差分で当てる。
     @State private var lookAtDragStart: LookAngles?
 
     var body: some View {
         RealityView { content in
+            let room = RoomBuilder.build(layout)
             let rig = CameraRig(layout: layout)
             content.camera = .virtual
             content.environment = .default
-            content.entities.append(RoomBuilder.build(layout))
+            content.entities.append(room)
             content.entities.append(rig.root)
             self.rig = rig
+            self.director = QuakeDirector(room: room, layout: layout)
         }
         .gesture(lookGesture)
         .gesture(moveGesture)
+        .overlay { ticker }
         .ignoresSafeArea()
         .onChange(of: session.phase) { _, phase in
-            // やり直したら、前の回の立ち位置と向きを持ち越さない。
-            if phase == .notice { rig?.reset() }
+            // 揺れの段を出たら必ず止める。ここが唯一の止め役。
+            //
+            // `advance(to:)` の中に後始末を置いても走る保証が無い。体力が尽きると
+            // その場で結果へ移り、結果は操作を待つ段なので計時係ごと外れる。
+            // 残しておくと、結果画面の裏で部屋が傾いたまま埃が降り続ける。
+            guard phase != .shaking else { return }
+            rig?.shake = .still
+            director?.settle()
+
+            // やり直したら、前の回の立ち位置も向きも倒れた本棚も持ち越さない。
+            guard phase == .notice else { return }
+            rig?.reset()
+            director?.reset()
+        }
+    }
+
+    /// 計時を進め、その時刻の揺れを場に当てる係。
+    ///
+    /// 画面が 1 コマ描かれるごとに 1 回届く。背面に回れば届かなくなり、そのあいだは進まない。
+    /// 時刻の差を数えてよい量は `Timeline` が決めるので、ここでは時刻を渡すだけにする。
+    /// 操作を待つ段では載せない。
+    ///
+    /// 中身は `Color.clear` だけにしてある。毎コマ作り直されるのはこの 1 枚で、
+    /// 部屋も HUD も巻き込まれない。
+    @ViewBuilder private var ticker: some View {
+        if session.phase.duration != nil {
+            TimelineView(.animation) { context in
+                Color.clear
+                    .onChange(of: context.date, initial: true) { _, date in
+                        advance(to: date)
+                    }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    /// 1 コマぶん進め、揺れの最中ならその時刻の揺れを当てる。
+    ///
+    /// 止めるほうは受け持たない。`onChange(of: session.phase)` が引き受ける。
+    private func advance(to date: Date) {
+        session.tick(at: date)
+        // 状態を見るのは進めた後。進めた結果どの段に居るかで、当てるものが変わる。
+        guard let rig, let director,
+              session.phase == .shaking,
+              let duration = GamePhase.shaking.duration
+        else { return }
+
+        let elapsed = session.elapsedInPhase
+        rig.shake = QuakeCurve.motion(
+            at: elapsed, duration: duration, intensity: session.shakeIntensity)
+
+        if let damage = director.update(
+            elapsed: elapsed, duration: duration, playerStandPoint: session.standPoint) {
+            session.takeDamage(damage)
         }
     }
 
@@ -59,6 +115,8 @@ struct RoomView: View {
             .onEnded { value in
                 guard let rig, let target = value.entity.nearestInteractable() else { return }
                 rig.move(toStandPoint: target.standPoint, duration: Self.moveDuration)
+                // 立ち位置は揺れの被害の判定に使う。画面側と session 側で食い違わせない。
+                session.move(to: target.standPoint)
                 // 玄関から出られるのは揺れが収まってから。`Timeline` 側でも段を見ている。
                 if target.furnishing == .frontDoor {
                     session.evacuate()

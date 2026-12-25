@@ -22,6 +22,10 @@ struct HUDView: View {
                         .font(.headline.monospacedDigit())
                         .accessibilityLabel(Text("\(seconds) seconds left"))
                 }
+                if session.health < GameSession.fullHealth {
+                    Divider().frame(height: 18)
+                    health
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
@@ -30,6 +34,25 @@ struct HUDView: View {
 
             Spacer()
         }
+    }
+
+    /// 怪我の具合。満タンのあいだは出さない。
+    ///
+    /// 色だけで表さない。言葉と、残りの割合を形でも添える。
+    ///
+    /// 体力が尽きた場合はここに出ない。0 になった時点で結果へ移るので、この画面は消えている。
+    /// 動けなくなったことは `ResultView` が伝える。
+    @ViewBuilder private var health: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "cross.case")
+            Text("Hurt")
+                .font(.headline)
+            ProgressView(value: Double(session.health) / Double(GameSession.fullHealth))
+                .frame(width: 56)
+        }
+        .foregroundStyle(.red)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Hurt, \(session.health) percent of your strength left"))
     }
 
     /// 段ごとの見出し。プレイヤーに「今なにをする時間か」が伝わる言い方にする。

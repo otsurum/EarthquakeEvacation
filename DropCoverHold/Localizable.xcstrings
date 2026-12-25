@@ -1,13 +1,13 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Get ready": {
+    "%lld seconds left": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get ready"
+            "value": "%lld seconds left"
           }
         }
       }
@@ -23,39 +23,6 @@
         }
       }
     },
-    "Earthquake warning": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Earthquake warning"
-          }
-        }
-      }
-    },
-    "Shaking": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shaking"
-          }
-        }
-      }
-    },
-    "The shaking has stopped": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The shaking has stopped"
-          }
-        }
-      }
-    },
     "Done": {
       "extractionState": "manual",
       "localizations": {
@@ -63,17 +30,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
-          }
-        }
-      }
-    },
-    "%lld seconds left": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld seconds left"
           }
         }
       }
@@ -89,24 +45,112 @@
         }
       }
     },
-    "You are at home when an earthquake warning sounds. What you do next is scored out of 100.": {
+    "Earthquake warning": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You are at home when an earthquake warning sounds. What you do next is scored out of 100."
+            "value": "Earthquake warning"
           }
         }
       }
     },
-    "This includes simulated shaking and a warning tone. The tone is made up for this app; it is not a real emergency alert.": {
+    "Full": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This includes simulated shaking and a warning tone. The tone is made up for this app; it is not a real emergency alert."
+            "value": "Full"
+          }
+        }
+      }
+    },
+    "Gentle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle"
+          }
+        }
+      }
+    },
+    "Get ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get ready"
+          }
+        }
+      }
+    },
+    "How strong should the shaking look?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How strong should the shaking look?"
+          }
+        }
+      }
+    },
+    "Hurt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hurt"
+          }
+        }
+      }
+    },
+    "Hurt, %lld percent of your strength left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hurt, %lld percent of your strength left"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderate"
+          }
+        }
+      }
+    },
+    "None": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Shaking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaking"
           }
         }
       }
@@ -133,6 +177,50 @@
         }
       }
     },
+    "The bookshelf came down on you. Tall furniture topples towards the room, so move away from it before the shaking starts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bookshelf came down on you. Tall furniture topples towards the room, so move away from it before the shaking starts."
+          }
+        }
+      }
+    },
+    "The shaking has stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shaking has stopped"
+          }
+        }
+      }
+    },
+    "The warning, the dust and the falling bookshelf happen at every setting. Only the camera movement changes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The warning, the dust and the falling bookshelf happen at every setting. Only the camera movement changes."
+          }
+        }
+      }
+    },
+    "This includes simulated shaking and a warning tone. The tone is made up for this app; it is not a real emergency alert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This includes simulated shaking and a warning tone. The tone is made up for this app; it is not a real emergency alert."
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -140,6 +228,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Try again"
+          }
+        }
+      }
+    },
+    "Unable to move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to move"
+          }
+        }
+      }
+    },
+    "You are at home when an earthquake warning sounds. What you do next is scored out of 100.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are at home when an earthquake warning sounds. What you do next is scored out of 100."
           }
         }
       }

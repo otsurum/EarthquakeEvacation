@@ -17,6 +17,8 @@ import UIKit
         color: UIColor(white: 0.30, alpha: 1), roughness: 0.4, isMetallic: true)
     private static let burnerMaterial = SimpleMaterial(
         color: UIColor(white: 0.12, alpha: 1), roughness: 0.3, isMetallic: false)
+    private static let shelfMaterial = SimpleMaterial(
+        color: UIColor(red: 0.54, green: 0.40, blue: 0.27, alpha: 1), roughness: 0.65, isMetallic: false)
     private static let doorMaterial = SimpleMaterial(
         color: UIColor(red: 0.45, green: 0.33, blue: 0.24, alpha: 1), roughness: 0.5, isMetallic: false)
     private static let knobMaterial = SimpleMaterial(
@@ -96,6 +98,8 @@ import UIKit
             return tableParts(size: size)
         case .stove:
             return stoveParts(size: size)
+        case .bookshelf:
+            return bookshelfParts(size: size)
         case .frontDoor:
             return doorParts(size: size)
         }
@@ -136,6 +140,27 @@ import UIKit
             burner.name = "stove-burner"
             burner.position = SIMD3(x, size.y / 2 + burnerHeight / 2, 0)
             parts.append(burner)
+        }
+        return parts
+    }
+
+    /// 側板 2 枚と棚板 4 枚。背が高くて上が重いことが形で分かるようにする。
+    ///
+    /// 倒れたときの見た目は `QuakeDirector` が親ごと回して作る。部品は組んだままでよい。
+    private static func bookshelfParts(size: SIMD3<Float>) -> [Entity] {
+        let panel: Float = 0.03
+        var parts: [Entity] = []
+        for z in [-(size.z / 2 - panel / 2), size.z / 2 - panel / 2] {
+            parts.append(solid(
+                size: SIMD3(size.x, size.y, panel),
+                at: SIMD3(0, 0, z), material: shelfMaterial, name: "shelf-side"))
+        }
+        // 棚板は上下の端と、間を 2 枚。
+        let levels = [-0.5, -0.17, 0.17, 0.5].map { Float($0) * size.y }
+        for y in levels {
+            parts.append(solid(
+                size: SIMD3(size.x, panel, size.z - 2 * panel),
+                at: SIMD3(0, y, 0), material: shelfMaterial, name: "shelf-board"))
         }
         return parts
     }

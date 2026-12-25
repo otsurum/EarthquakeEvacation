@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import simd
 @testable import DropCoverHold
 
 /// 計時の基準点。届いた時刻を経過に直す側を押さえる。
@@ -89,5 +90,121 @@ import Testing
         session.evacuate()
         #expect(session.phase == .result)
         #expect(session.remainingInPhase == nil, "待つ段に残り時間が出ている")
+    }
+
+    // MARK: - 揺れの強さ
+
+    @Test func 画面の動きを抑える設定なら揺れを弱めて始める() {
+        let session = GameSession()
+        session.applyDefaultShakeIntensity(reduceMotion: true)
+        #expect(session.shakeIntensity == GameSession.reducedShakeIntensity)
+    }
+
+    @Test func 既定では揺れは全開() {
+        let session = GameSession()
+        session.applyDefaultShakeIntensity(reduceMotion: false)
+        #expect(session.shakeIntensity == 1)
+    }
+
+    @Test func 自分で選んだ強さは既定値で上書きされない() {
+        let session = GameSession()
+        session.chooseShakeIntensity(0.5)
+        session.applyDefaultShakeIntensity(reduceMotion: true)
+        #expect(session.shakeIntensity == 0.5, "選んだ値が設定で潰されている")
+
+        session.applyDefaultShakeIntensity(reduceMotion: false)
+        #expect(session.shakeIntensity == 0.5)
+    }
+
+    @Test func 強さは0から1に収まる() {
+        let session = GameSession()
+        session.chooseShakeIntensity(5)
+        #expect(session.shakeIntensity == 1)
+        session.chooseShakeIntensity(-3)
+        #expect(session.shakeIntensity == 0)
+        session.chooseShakeIntensity(.nan)
+        #expect(session.shakeIntensity == 0, "壊れた値が強さに入っている")
+    }
+
+    // MARK: - 体力
+
+    @Test func 怪我をしても動けるうちは続く() {
+        let session = GameSession()
+        session.start()
+        Self.feed(session, count: 1)
+
+        session.takeDamage(QuakeHazard.bookshelfDamage)
+
+        #expect(session.health == GameSession.fullHealth - QuakeHazard.bookshelfDamage)
+        #expect(session.phase == .daily, "怪我をしただけで終わっている")
+    }
+
+    @Test func 体力が尽きると揺れの最中でも結果へ移る() {
+        let session = GameSession()
+        session.start()
+        // 日常 15 秒・警報 8 秒を越えて揺れへ。
+        Self.feed(session, count: 24 * 120)
+        #expect(session.phase == .shaking)
+
+        session.takeDamage(GameSession.fullHealth)
+
+        #expect(session.health == 0)
+        #expect(session.phase == .result)
+        #expect(session.remainingInPhase == nil)
+    }
+
+    @Test func 体力はゼロより下へ行かない() {
+        let session = GameSession()
+        session.start()
+        Self.feed(session, count: 1)
+        session.takeDamage(GameSession.fullHealth * 3)
+        #expect(session.health == 0)
+    }
+
+    @Test func 被害が0以下なら何も起きない() {
+        let session = GameSession()
+        session.start()
+        Self.feed(session, count: 1)
+
+        session.takeDamage(0)
+        session.takeDamage(-50)
+
+        #expect(session.health == GameSession.fullHealth)
+        #expect(session.phase == .daily)
+    }
+
+    @Test func 待つ段では体力が尽きても段は動かない() {
+        // 告知を見ているあいだに終わってしまうと、始める前に結果へ飛ぶ。
+        let session = GameSession()
+        session.takeDamage(GameSession.fullHealth)
+        #expect(session.phase == .notice)
+    }
+
+    // MARK: - 立ち位置
+
+    @Test func 移ると立ち位置が変わる() throws {
+        let session = GameSession()
+        let shelf = try #require(
+            RoomLayout.standard.placedFurnishings.first { $0.furnishing == .bookshelf })
+
+        session.move(to: shelf.standPoint)
+
+        #expect(session.standPoint == shelf.standPoint)
+    }
+
+    @Test func やり直すと体力も立ち位置も戻る() throws {
+        let session = GameSession()
+        session.start()
+        Self.feed(session, count: 1)
+        let shelf = try #require(
+            RoomLayout.standard.placedFurnishings.first { $0.furnishing == .bookshelf })
+        session.move(to: shelf.standPoint)
+        session.takeDamage(QuakeHazard.bookshelfDamage)
+
+        session.restart()
+
+        #expect(session.health == GameSession.fullHealth, "前の回の怪我が残っている")
+        #expect(session.standPoint == RoomLayout.standard.initialStandPoint,
+                "前の回の立ち位置が残っている")
     }
 }

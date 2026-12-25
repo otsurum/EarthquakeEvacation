@@ -4,13 +4,18 @@ import RealityKit
 /// 一人称カメラの台座。
 ///
 /// 段を分けて責務を切る。`root` が部屋のどこに立っているか（目の高さ込み）、
-/// `lookPivot` がどちらを向いているか、その子がカメラ本体。
-/// 揺れはこの間にもう 1 段入れて受け持たせる（Phase 3）ので、ここには混ぜない。
+/// `shakeOffset` が揺れの振れ、`lookPivot` がどちらを向いているか、その子がカメラ本体。
+///
+/// 振れを視線より上の段に置くのは、揺れが部屋の向きで起きるものだからで、
+/// 向いている方角で揺れ方が変わってはおかしい。逆に傾きは見え方そのものなので、
+/// 視線より下、カメラ自身に掛ける。
 @MainActor final class CameraRig {
     /// `RealityView` の内容に足す側。立ち位置を動かすのもこれ。
     let root: Entity
 
+    private let shakeOffset: Entity
     private let lookPivot: Entity
+    private let camera: PerspectiveCamera
     private let eyeHeight: Float
     private let initialStandPoint: SIMD3<Float>
 
@@ -18,7 +23,7 @@ import RealityKit
         eyeHeight = layout.eyeHeight
         initialStandPoint = layout.initialStandPoint
 
-        let camera = PerspectiveCamera()
+        camera = PerspectiveCamera()
         camera.name = "camera"
         camera.camera.fieldOfViewInDegrees = 70
 
@@ -26,9 +31,13 @@ import RealityKit
         lookPivot.name = "look-pivot"
         lookPivot.addChild(camera)
 
+        shakeOffset = Entity()
+        shakeOffset.name = "shake-offset"
+        shakeOffset.addChild(lookPivot)
+
         root = Entity()
         root.name = "camera-rig"
-        root.addChild(lookPivot)
+        root.addChild(shakeOffset)
         root.position = Self.eyePosition(standingAt: initialStandPoint, eyeHeight: eyeHeight)
     }
 
@@ -37,11 +46,22 @@ import RealityKit
         root.stopAllAnimations()
         root.position = Self.eyePosition(standingAt: initialStandPoint, eyeHeight: eyeHeight)
         look = LookAngles()
+        shake = .still
     }
 
     /// 今の向き。書き込むとカメラに反映される。
     var look: LookAngles = LookAngles() {
         didSet { lookPivot.orientation = look.orientation }
+    }
+
+    /// 今の揺れ。書き込むと振れと傾きに反映される。
+    var shake: QuakeMotion = .still {
+        didSet {
+            // 毎フレーム書き込まれる。変わっていないときに触らない。
+            guard shake != oldValue else { return }
+            shakeOffset.position = shake.offset
+            camera.orientation = simd_quatf(angle: shake.roll, axis: SIMD3(0, 0, 1))
+        }
     }
 
     /// 床の位置へ歩いて移る。立ち位置だけが動き、向きはそのまま。

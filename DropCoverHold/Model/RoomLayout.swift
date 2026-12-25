@@ -10,6 +10,7 @@ nonisolated struct RoomLayout: Sendable, Equatable {
     nonisolated enum Furnishing: String, CaseIterable, Sendable {
         case table
         case stove
+        case bookshelf
         case frontDoor
     }
 
@@ -17,6 +18,12 @@ nonisolated struct RoomLayout: Sendable, Equatable {
     nonisolated struct Box: Sendable, Equatable {
         var center: SIMD3<Float>
         var size: SIMD3<Float>
+
+        /// 床の面で見て、点がこの箱の真上にあるか。高さは見ない。
+        func coversOnFloor(_ point: SIMD3<Float>) -> Bool {
+            (point.x - center.x).magnitude < size.x / 2
+                && (point.z - center.z).magnitude < size.z / 2
+        }
     }
 
     /// 置いた物ひとつ。外形と、扱うときに立つ床の位置を併せて持つ。
@@ -57,6 +64,9 @@ nonisolated struct RoomLayout: Sendable, Equatable {
             Placed(furnishing: .stove,
                    box: Box(center: SIMD3(-1.6, 0.45, -1.6), size: SIMD3(1.0, 0.9, 0.6)),
                    standPoint: SIMD3(-1.6, 0, -0.9)),
+            Placed(furnishing: .bookshelf,
+                   box: Box(center: SIMD3(-2.3, 0.9, 0.6), size: SIMD3(0.4, 1.8, 0.9)),
+                   standPoint: SIMD3(-1.8, 0, 0.6)),
             Placed(furnishing: .frontDoor,
                    box: Box(center: SIMD3(2.46, 1.0, 1.2), size: SIMD3(0.08, 2.0, 0.9)),
                    standPoint: SIMD3(1.8, 0, 1.2)),
