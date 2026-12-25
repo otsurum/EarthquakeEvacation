@@ -122,17 +122,6 @@
         }
       }
     },
-    "Moderate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moderate"
-          }
-        }
-      }
-    },
     "None": {
       "extractionState": "manual",
       "localizations": {
@@ -199,13 +188,13 @@
         }
       }
     },
-    "The warning, the dust and the falling bookshelf happen at every setting. Only the camera movement changes.": {
+    "The warning and the falling dust happen at every setting. Furniture only topples at Full.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The warning, the dust and the falling bookshelf happen at every setting. Only the camera movement changes."
+            "value": "The warning and the falling dust happen at every setting. Furniture only topples at Full."
           }
         }
       }

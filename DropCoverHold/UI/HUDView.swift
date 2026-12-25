@@ -6,6 +6,9 @@ import SwiftUI
 ///
 /// 残り秒を読むのはこの画面だけにしてある。毎フレーム変わる値なので、
 /// 上の階層で読むと 3D の画面まで巻き込んで作り直しになる。
+///
+/// 触れるものは何も無い。`allowsHitTesting(false)` を付けていないと、
+/// 上端に敷いた帯が部屋へのタップを飲んでしまう。
 struct HUDView: View {
     let session: GameSession
 
@@ -34,6 +37,7 @@ struct HUDView: View {
 
             Spacer()
         }
+        .allowsHitTesting(false)
     }
 
     /// 怪我の具合。満タンのあいだは出さない。

@@ -55,7 +55,7 @@ struct NoticeView: View {
             .pickerStyle(.segmented)
             .frame(maxWidth: 420)
 
-            Text("The warning, the dust and the falling bookshelf happen at every setting. Only the camera movement changes.")
+            Text("The warning and the falling dust happen at every setting. Furniture only topples at Full.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -73,7 +73,6 @@ struct NoticeView: View {
         switch strength {
         case .none: "None"
         case .gentle: "Gentle"
-        case .moderate: "Moderate"
         case .full: "Full"
         }
     }

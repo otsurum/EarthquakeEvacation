@@ -43,6 +43,7 @@ import simd
     func update(
         elapsed: TimeInterval,
         duration: TimeInterval,
+        topplesFurniture: Bool,
         playerStandPoint: SIMD3<Float>
     ) -> Int? {
         // 埃の量は揺れの移り変わりに合わせる。揺れの強さの設定では減らさない。
@@ -51,7 +52,8 @@ import simd
             .rounded() / Self.birthRateSteps
         emit(birthRate: share * Self.maximumBirthRate)
 
-        guard !hasToppled, elapsed >= QuakeHazard.bookshelfTopplesAt, let topple else { return nil }
+        guard topplesFurniture, !hasToppled,
+              elapsed >= QuakeHazard.bookshelfTopplesAt, let topple else { return nil }
         hasToppled = true
 
         _ = topple.entity.move(

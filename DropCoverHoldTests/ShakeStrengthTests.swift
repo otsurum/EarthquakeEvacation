@@ -44,4 +44,22 @@ import Testing
                     "\(weaker) と \(stronger) の差が小さい")
         }
     }
+
+    @Test func 家具が倒れるのは全開のときだけ() {
+        #expect(ShakeStrength.full.topplesFurniture)
+        #expect(!ShakeStrength.gentle.topplesFurniture, "弱めた段で物が倒れてくる")
+        #expect(!ShakeStrength.none.topplesFurniture)
+    }
+
+    @Test func 家具が倒れる段では揺れも全開() {
+        // 揺れていないのに棚だけ倒れる、という見え方にはしない。
+        for strength in ShakeStrength.allCases where strength.topplesFurniture {
+            #expect(strength.intensity == 1)
+        }
+    }
+
+    @Test func 段は選べるだけの数がある() {
+        // 「揺らさない」だけでは弱めたい人の逃げ場が無い。
+        #expect(ShakeStrength.allCases.count >= 3)
+    }
 }

@@ -87,7 +87,9 @@ struct RoomView: View {
             at: elapsed, duration: duration, intensity: session.shakeIntensity)
 
         if let damage = director.update(
-            elapsed: elapsed, duration: duration, playerStandPoint: session.standPoint) {
+            elapsed: elapsed, duration: duration,
+            topplesFurniture: session.shakeStrength.topplesFurniture,
+            playerStandPoint: session.standPoint) {
             session.takeDamage(damage)
         }
     }
