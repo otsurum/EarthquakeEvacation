@@ -12,9 +12,11 @@ import RealityKit
 
     private let lookPivot: Entity
     private let eyeHeight: Float
+    private let initialStandPoint: SIMD3<Float>
 
     init(layout: RoomLayout) {
         eyeHeight = layout.eyeHeight
+        initialStandPoint = layout.initialStandPoint
 
         let camera = PerspectiveCamera()
         camera.name = "camera"
@@ -27,7 +29,14 @@ import RealityKit
         root = Entity()
         root.name = "camera-rig"
         root.addChild(lookPivot)
-        root.position = Self.eyePosition(standingAt: layout.initialStandPoint, eyeHeight: eyeHeight)
+        root.position = Self.eyePosition(standingAt: initialStandPoint, eyeHeight: eyeHeight)
+    }
+
+    /// 開始位置と正面に戻す。やり直したときに前の回の立ち位置が残らないようにする。
+    func reset() {
+        root.stopAllAnimations()
+        root.position = Self.eyePosition(standingAt: initialStandPoint, eyeHeight: eyeHeight)
+        look = LookAngles()
     }
 
     /// 今の向き。書き込むとカメラに反映される。
