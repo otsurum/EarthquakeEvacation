@@ -94,36 +94,37 @@ import simd
 
     // MARK: - 揺れの強さ
 
-    @Test func 画面の動きを抑える設定なら揺れを弱めて始める() {
+    @Test func 画面の動きを抑える設定なら揺らさずに始める() {
         let session = GameSession()
-        session.applyDefaultShakeIntensity(reduceMotion: true)
-        #expect(session.shakeIntensity == GameSession.reducedShakeIntensity)
+        session.applyDefaultShakeStrength(reduceMotion: true)
+        #expect(session.shakeStrength == ShakeStrength.none)
+        #expect(session.shakeIntensity == 0)
     }
 
     @Test func 既定では揺れは全開() {
         let session = GameSession()
-        session.applyDefaultShakeIntensity(reduceMotion: false)
+        session.applyDefaultShakeStrength(reduceMotion: false)
+        #expect(session.shakeStrength == .full)
         #expect(session.shakeIntensity == 1)
     }
 
     @Test func 自分で選んだ強さは既定値で上書きされない() {
         let session = GameSession()
-        session.chooseShakeIntensity(0.5)
-        session.applyDefaultShakeIntensity(reduceMotion: true)
-        #expect(session.shakeIntensity == 0.5, "選んだ値が設定で潰されている")
+        session.chooseShakeStrength(.gentle)
 
-        session.applyDefaultShakeIntensity(reduceMotion: false)
-        #expect(session.shakeIntensity == 0.5)
+        session.applyDefaultShakeStrength(reduceMotion: true)
+        #expect(session.shakeStrength == .gentle, "選んだ値が設定で潰されている")
+
+        session.applyDefaultShakeStrength(reduceMotion: false)
+        #expect(session.shakeStrength == .gentle)
     }
 
-    @Test func 強さは0から1に収まる() {
+    @Test func 選んだ段がそのまま振れ幅に出る() {
         let session = GameSession()
-        session.chooseShakeIntensity(5)
-        #expect(session.shakeIntensity == 1)
-        session.chooseShakeIntensity(-3)
-        #expect(session.shakeIntensity == 0)
-        session.chooseShakeIntensity(.nan)
-        #expect(session.shakeIntensity == 0, "壊れた値が強さに入っている")
+        for strength in ShakeStrength.allCases {
+            session.chooseShakeStrength(strength)
+            #expect(session.shakeIntensity == strength.intensity)
+        }
     }
 
     // MARK: - 体力

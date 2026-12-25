@@ -35,7 +35,7 @@ struct NoticeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.regularMaterial)
         .onAppear {
-            session.applyDefaultShakeIntensity(reduceMotion: reduceMotion)
+            session.applyDefaultShakeStrength(reduceMotion: reduceMotion)
         }
     }
 
@@ -47,11 +47,10 @@ struct NoticeView: View {
             Text("How strong should the shaking look?")
                 .font(.subheadline)
 
-            Picker("How strong should the shaking look?", selection: intensitySelection) {
-                Text("None").tag(0)
-                Text("Gentle").tag(1)
-                Text("Moderate").tag(2)
-                Text("Full").tag(3)
+            Picker("How strong should the shaking look?", selection: selection) {
+                ForEach(ShakeStrength.allCases, id: \.self) { strength in
+                    Text(Self.title(for: strength)).tag(strength)
+                }
             }
             .pickerStyle(.segmented)
             .frame(maxWidth: 420)
@@ -64,10 +63,19 @@ struct NoticeView: View {
         }
     }
 
-    private var intensitySelection: Binding<Int> {
+    private var selection: Binding<ShakeStrength> {
         Binding(
-            get: { Int((session.shakeIntensity * 3).rounded()) },
-            set: { session.chooseShakeIntensity(Float($0) / 3) })
+            get: { session.shakeStrength },
+            set: { session.chooseShakeStrength($0) })
+    }
+
+    private static func title(for strength: ShakeStrength) -> LocalizedStringKey {
+        switch strength {
+        case .none: "None"
+        case .gentle: "Gentle"
+        case .moderate: "Moderate"
+        case .full: "Full"
+        }
     }
 }
 

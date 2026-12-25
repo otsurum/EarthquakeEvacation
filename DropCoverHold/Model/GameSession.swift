@@ -13,8 +13,6 @@ import simd
 @MainActor @Observable final class GameSession {
     /// 体力の満タン。純粋な側（`QuakeHazard` の検証など）からも見るので MainActor に縛らない。
     nonisolated static let fullHealth = 100
-    /// 揺れを弱めたいときの、設定の初期値。画面の動きを抑える設定が入っていればこちら。
-    nonisolated static let reducedShakeIntensity: Float = 0
 
     /// 今の段。変わったときだけ書き換える。
     private(set) var phase: GamePhase = .notice
@@ -22,14 +20,17 @@ import simd
     private(set) var remainingInPhase: TimeInterval?
     /// 残りの体力。0 になると動けなくなる。
     private(set) var health = fullHealth
-    /// 揺れの強さ（0〜1）。0 でも体験は最後まで通る。
-    private(set) var shakeIntensity: Float = 1
+    /// 揺れの強さの段。`none` でも体験は最後まで通る。
+    private(set) var shakeStrength: ShakeStrength = .full
+
+    /// 振れ幅に掛かる倍率。
+    var shakeIntensity: Float { shakeStrength.intensity }
 
     @ObservationIgnored private var timeline = Timeline()
     /// 前に届いた時刻。段が変わる操作のたびに捨てて、基準点を取り直す。
     @ObservationIgnored private var lastTickDate: Date?
     /// プレイヤー自身が強さを選んだか。選んだ後は既定値で上書きしない。
-    @ObservationIgnored private var hasChosenShakeIntensity = false
+    @ObservationIgnored private var hasChosenShakeStrength = false
     /// 今立っている床の位置。どこに居たかで被害が変わる。
     @ObservationIgnored private(set) var standPoint = RoomLayout.standard.initialStandPoint
 
@@ -77,15 +78,15 @@ import simd
     }
 
     /// 揺れの強さをプレイヤーが選んだ。以後、既定値では上書きしない。
-    func chooseShakeIntensity(_ value: Float) {
-        hasChosenShakeIntensity = true
-        shakeIntensity = value.isFinite ? min(max(value, 0), 1) : 0
+    func chooseShakeStrength(_ strength: ShakeStrength) {
+        hasChosenShakeStrength = true
+        shakeStrength = strength
     }
 
     /// 画面の動きを抑える設定に合わせて既定値を決める。選んだ後なら何もしない。
-    func applyDefaultShakeIntensity(reduceMotion: Bool) {
-        guard !hasChosenShakeIntensity else { return }
-        shakeIntensity = reduceMotion ? Self.reducedShakeIntensity : 1
+    func applyDefaultShakeStrength(reduceMotion: Bool) {
+        guard !hasChosenShakeStrength else { return }
+        shakeStrength = reduceMotion ? .none : .full
     }
 
     /// 被害を受けた。体力が尽きたらそこで終わる。
