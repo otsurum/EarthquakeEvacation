@@ -44,6 +44,11 @@ nonisolated struct RoomLayout: Sendable, Equatable {
     var height: Float
     /// 床から目までの高さ。カメラ台座をこの高さに置く。
     var eyeHeight: Float
+    /// 身を守る姿勢でいるときの目の高さ。
+    ///
+    /// 机の天板より下。頭が天板の下に入らないと「隠れた」ことにならないし、
+    /// 画面でもそう見えない。
+    var crouchedEyeHeight: Float
     /// 体験の開始時に立っている床の位置。
     var initialStandPoint: SIMD3<Float>
     /// 壁の厚み。内側の寸法を変えずに外へ張り出させるために使う。
@@ -51,12 +56,27 @@ nonisolated struct RoomLayout: Sendable, Equatable {
     /// 置いてある物。組み立ても採点もこの並び順で回るので、順序を持つ配列で持つ。
     var placedFurnishings: [Placed]
 
+    /// 身を守る姿勢をとったときに潜り込む先。今の立ち位置からの水平のずれ。
+    ///
+    /// **机の前にいるときだけ、机の下へ。** 他の場所ではその場で低くなるだけにする。
+    /// どこからでも潜り込めると、離れた所から机の下へ瞬間移動できてしまい、
+    /// 「揺れの最中は動かない」という採点の前提と食い違う。
+    nonisolated func shelterOffset(standingAt furnishing: Furnishing?) -> SIMD3<Float> {
+        guard furnishing == .table,
+              let table = placedFurnishings.first(where: { $0.furnishing == .table })
+        else { return .zero }
+        let from = table.standPoint
+        let to = table.box.center
+        return SIMD3(to.x - from.x, 0, to.z - from.z)
+    }
+
     /// 本編で使う 1 部屋。玄関は +x の壁にあり、コンロは奥（-z）、机は中央やや奥。
     static let standard = RoomLayout(
         width: 5,
         depth: 4,
         height: 2.5,
         eyeHeight: 1.6,
+        crouchedEyeHeight: 0.55,
         initialStandPoint: SIMD3(0, 0, 1.4),
         wallThickness: 0.1,
         placedFurnishings: [

@@ -332,6 +332,26 @@ import simd
         #expect(session.log.contains(.leave, in: .aftermath))
     }
 
+    @Test func 揺れの最中に結果へ抜けると姿勢が解ける() {
+        // 結果の段では計時係が外れるので、ここで解いておかないと
+        // 結果の裏の部屋で沈んだままになる。
+        for ending in ["飛び出す", "体力が尽きる"] {
+            let session = Self.reached(.shaking)
+            session.setHoldingPosture(true)
+            #expect(session.holdingPosture)
+
+            if ending == "飛び出す" {
+                session.move(to: .frontDoor, standPoint: .zero)
+                session.perform(.leave)
+            } else {
+                session.takeDamage(RoomState.fullHealth)
+            }
+
+            #expect(session.phase == .result, "\(ending) で結果へ移っていない")
+            #expect(!session.holdingPosture, "\(ending) で姿勢が解けていない")
+        }
+    }
+
     @Test func 揺れの最中に飛び出した段が控えられる() {
         // 出られなくすると、この戒めを体験する道がどこにも無くなる。
         // 出られはするが、減点の判定に使えるよう段を控える。

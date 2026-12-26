@@ -43,6 +43,8 @@ struct RoomView: View {
             guard phase != .shaking else { return }
             rig?.shake = .still
             director?.settle()
+            // 計時係が外れる段では姿勢が途中で固まる。間を取らずに立たせる。
+            if phase.duration == nil { rig?.standUp() }
 
             // やり直したら、前の回の立ち位置も向きも倒れた本棚も持ち越さない。
             guard phase == .notice else { return }
@@ -75,10 +77,18 @@ struct RoomView: View {
     ///
     /// 止めるほうは受け持たない。`onChange(of: session.phase)` が引き受ける。
     private func advance(to date: Date) {
-        session.tick(at: date)
+        let step = session.tick(at: date)
         // 状態を見るのは進めた後。進めた結果どの段に居るかで、当てるものが変わる。
-        guard let rig, let director,
-              session.phase == .shaking,
+        guard let rig, let director else { return }
+
+        // 姿勢の動きは揺れの段に限らない。揺れが収まって姿勢が解けたぶんも、
+        // ここを通って立ち上がる。だから揺れの判定より前に置く。
+        rig.advanceCrouch(
+            holding: session.holdingPosture,
+            step: step,
+            shelterOffset: layout.shelterOffset(standingAt: session.standingAt))
+
+        guard session.phase == .shaking,
               let duration = GamePhase.shaking.duration
         else { return }
 

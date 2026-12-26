@@ -53,9 +53,11 @@ import simd
     var score: ScoreBreakdown { ScoreRules.score(log: log, state: room) }
 
     /// 画面が 1 コマ描かれたことを伝える。最初の 1 回は基準点を置くだけで進まない。
-    func tick(at date: Date) {
+    /// 実際に数えた秒を返す。画面の側の動きも、同じ刻みで進めるために使う。
+    @discardableResult
+    func tick(at date: Date) -> TimeInterval {
         defer { lastTickDate = date }
-        guard let lastTickDate else { return }
+        guard let lastTickDate else { return 0 }
 
         let wasShaking = timeline.phase == .shaking
         let counted = timeline.advance(by: date.timeIntervalSince(lastTickDate))
@@ -65,6 +67,7 @@ import simd
             room.postureHeld += counted
         }
         publish()
+        return counted
     }
 
     /// 告知を読み終えた。
@@ -164,7 +167,11 @@ import simd
             // 揺れが収まるとガスのにおいに気づく。以後、電気のスイッチには触らない。
             room.smelledGas = true
             holdingPosture = false
-        case .notice, .daily, .warning, .result:
+        case .result:
+            // 揺れの最中に飛び出した回と、体力が尽きた回はここを直に通る。
+            // 解いておかないと、結果の裏の部屋で姿勢を保ったままになる。
+            holdingPosture = false
+        case .notice, .daily, .warning:
             break
         }
     }
